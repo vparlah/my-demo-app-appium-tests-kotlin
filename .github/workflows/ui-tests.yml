@@ -1,0 +1,88 @@
+name: ui-tests
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Gradle test filter
+        default: org.example.demoapp.tests.SmokeTest
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TESTS: ${{ inputs.tests || 'org.example.demoapp.tests.SmokeTest' }}
+      # The CI emulator is slower than a local one.
+      TIMEOUT_EXPLICIT_SECONDS: "30"
+      TIMEOUT_ASSERTION_SECONDS: "20"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Appium
+        run: |
+          npm install -g appium@3.9.1
+          appium driver install uiautomator2@8.7.3
+
+      - name: Start Appium
+        run: |
+          nohup appium --address 127.0.0.1 --port 4723 --log-timestamp --log "$RUNNER_TEMP/appium.log" > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status && exit 0; sleep 2; done
+          echo "Appium did not start"
+          cat "$RUNNER_TEMP/appium.log"
+          exit 1
+
+      # Compile before the emulator starts, so a build error fails fast.
+      - name: Compile tests
+        run: ./gradlew compileTestKotlin
+
+      # The runner's avdmanager does not know the Pixel 9 profile.
+      # The script sets the Pixel 9 screen size (1080x2424, 420 dpi) after boot.
+      - name: Run tests on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36.1
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell wm size 1080x2424
+            adb shell wm density 420
+            adb shell wm size && adb shell wm density
+            ./gradlew test --tests "$TESTS"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            build/reports/tests/
+            build/test-results/
+            build/junit-jupiter/
+            ${{ runner.temp }}/appium.log
