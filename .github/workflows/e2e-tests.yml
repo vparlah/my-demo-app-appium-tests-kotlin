@@ -80,7 +80,7 @@ jobs:
           script: |
             ok=0; for i in $(seq 1 120); do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && adb shell cmd settings list global > /dev/null 2>&1 && adb shell cmd package list packages > /dev/null 2>&1; then ok=$((ok+1)); else ok=0; fi; [ "$ok" -ge 10 ] && break; sleep 2; done; echo "Device ready checks in a row: $ok"; [ "$ok" -ge 10 ]
             adb shell wm size && adb shell wm density
-            ./gradlew test --tests "$TESTS"
+            ./gradlew test -PskipKnownBugs --tests "$TESTS"
 
       - name: Upload reports
         if: always()

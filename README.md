@@ -9,10 +9,21 @@ The Kotlin suite tests login and checkout in the Sauce Labs [My Demo App for And
 
 ## Setup
 
-1. Install JDK 21, the Android SDK, and Appium. Use the Gradle wrapper (`./gradlew`).
-2. Install the Appium Android driver once: `appium driver install uiautomator2`.
+The project was developed with this environment:
+
+| Tool | Version |
+| --- | --- |
+| Appium | 3.9.1 |
+| UiAutomator2 driver | 8.7.3 |
+| Emulator | Pixel 9, API 36.1 (Android Studio) |
+
+Other versions can work, but these versions are safer to use.
+
+1. Install JDK 21, the Android SDK, and Appium: `npm install -g appium@3.9.1`. Use the Gradle wrapper (`./gradlew`).
+2. Install the Appium Android driver once: `appium driver install uiautomator2@8.7.3`.
 3. The repository includes the app under test as `apps/mda-android.apk`. It comes from the [Android releases](https://github.com/saucelabs/my-demo-app-android/releases).
 4. Start an Android emulator or connect an Android device. Check that `adb devices` lists it as `device`.
+   To make an emulator, open Device Manager in Android Studio and add a Pixel 9 with API 36.1.
 5. Run `appium` in a separate terminal. The tests connect to `http://127.0.0.1:4723` by default.
 
 See [config.properties](src/test/resources/config.properties) for defaults.
@@ -44,11 +55,11 @@ If the code did not change, Gradle skips the tests. To run them again, add `--re
 ./gradlew test --rerun
 ```
 
-The app accepts a wrong password in LOGIN-05. The default suite skips this case.
-To run all five login cases, including the expected failure:
+The app accepts a wrong password in LOGIN-05, so this case fails. It has the `known-bug` tag.
+To skip the tests with this tag, add `-PskipKnownBugs`. CI uses this option:
 
 ```sh
-./gradlew test -PknownBugs --tests "org.example.demoapp.tests.LoginTest"
+./gradlew test -PskipKnownBugs
 ```
 
 The HTML report is in `build/reports/tests/test/index.html`.
