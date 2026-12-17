@@ -1,4 +1,4 @@
-package org.test
+package org.example.demoapp
 
 import io.appium.java_client.android.options.UiAutomator2Options
 import org.assertj.core.api.Assertions.assertThat

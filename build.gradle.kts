@@ -3,7 +3,7 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
 }
 
-group = "org.test"
+group = "org.example.demoapp"
 version = "1.0-SNAPSHOT"
 
 repositories {

@@ -20,13 +20,13 @@ Run all tests:
 Run one test class:
 
 ```sh
-./gradlew test --tests "org.test.SetupTest"
+./gradlew test --tests "org.example.demoapp.SetupTest"
 ```
 
 Run one test. Put the name in quotes:
 
 ```sh
-./gradlew test --tests "org.test.SetupTest.await waits until the condition is true"
+./gradlew test --tests "org.example.demoapp.SetupTest.await waits until the condition is true"
 ```
 
 If the code did not change, Gradle skips the tests. To run them again, add `--rerun`:
