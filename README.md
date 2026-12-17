@@ -56,7 +56,7 @@ If the code did not change, Gradle skips the tests. To run them again, add `--re
 ```
 
 The app accepts a wrong password in LOGIN-05, so this case fails. It has the `known-bug` tag.
-To skip the tests with this tag, add `-PskipKnownBugs`. CI uses this option:
+To skip the tests with this tag, add `-PskipKnownBugs`:
 
 ```sh
 ./gradlew test -PskipKnownBugs

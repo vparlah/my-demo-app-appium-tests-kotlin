@@ -90,6 +90,7 @@ Name actions by intent, not by gesture. For example, use `openLogin()`, not `tap
 Use the Gradle wrapper with JVM 21. See `build.gradle.kts` for dependency versions and `.editorconfig` for style rules.
 
 - Run one test class: `./gradlew test --tests "org.example.demoapp.tests.LoginTest"`.
+- Add `-PskipKnownBugs` to skip tests with the `known-bug` tag.
 - Before reporting completion, run `./gradlew ktlintFormat` and then `./gradlew check`.
 - If the user asks to skip tests, use `./gradlew ktlintCheck compileTestKotlin` for Kotlin changes.
 - Report failed or skipped checks. If a test fails, inspect `build/reports/tests/test/index.html`.

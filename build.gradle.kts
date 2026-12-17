@@ -27,7 +27,6 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform {
-        // CI uses -PskipKnownBugs, so a known app bug does not fail the build.
         if (project.hasProperty("skipKnownBugs")) excludeTags("known-bug")
     }
     testLogging {
