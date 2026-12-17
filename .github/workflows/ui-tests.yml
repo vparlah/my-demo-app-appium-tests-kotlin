@@ -16,6 +16,10 @@ jobs:
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ["36.1", "36"]
     env:
       TESTS: ${{ inputs.tests || 'org.example.demoapp.tests.SmokeTest' }}
       # The CI emulator is slower than a local one.
@@ -65,7 +69,7 @@ jobs:
       - name: Run tests on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36.1
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           cores: 4
@@ -73,9 +77,9 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           pre-emulator-launch-script: |
+            (adb wait-for-device && adb logcat -v time) > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             printf 'hw.lcd.width=1080\nhw.lcd.height=2424\nhw.lcd.density=420\n' >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
           script: |
-            adb logcat -v time > "$RUNNER_TEMP/logcat.txt" 2>&1 &
             ok=0; for i in $(seq 1 120); do if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && adb shell cmd settings list global > /dev/null 2>&1 && adb shell cmd package list packages > /dev/null 2>&1; then ok=$((ok+1)); else ok=0; fi; [ "$ok" -ge 10 ] && break; sleep 2; done; echo "Device ready checks in a row: $ok"; [ "$ok" -ge 10 ]
             adb shell wm size && adb shell wm density
             ./gradlew test --tests "$TESTS"
@@ -84,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
+          name: test-reports-api-${{ matrix.api-level }}
           path: |
             build/reports/tests/
             build/test-results/
