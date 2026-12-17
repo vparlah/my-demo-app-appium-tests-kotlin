@@ -59,7 +59,9 @@ jobs:
         run: ./gradlew compileTestKotlin
 
       # The runner's avdmanager does not know the Pixel 9 profile.
-      # The script sets the Pixel 9 screen size (1080x2424, 420 dpi) after boot.
+      # The pre-launch script gives the AVD the Pixel 9 screen: 1080x2424 at 420 dpi.
+      # sys.boot_completed can be set before system services are ready,
+      # so the script waits for the settings service.
       - name: Run tests on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -70,9 +72,10 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
+          pre-emulator-launch-script: |
+            printf 'hw.lcd.width=1080\nhw.lcd.height=2424\nhw.lcd.density=420\n' >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
           script: |
-            adb shell wm size 1080x2424
-            adb shell wm density 420
+            for i in $(seq 1 60); do adb shell cmd settings list global > /dev/null 2>&1 && break; sleep 2; done
             adb shell wm size && adb shell wm density
             ./gradlew test --tests "$TESTS"
 
