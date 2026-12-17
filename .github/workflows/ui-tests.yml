@@ -16,10 +16,6 @@ jobs:
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        api-level: ["36.1", "36"]
     env:
       TESTS: ${{ inputs.tests || 'org.example.demoapp.tests.SmokeTest' }}
       # The CI emulator is slower than a local one.
@@ -62,6 +58,7 @@ jobs:
       - name: Compile tests
         run: ./gradlew compileTestKotlin
 
+      # API 36.1 restarts its system server after boot on CI, so CI uses API 36.
       # The runner's avdmanager does not know the Pixel 9 profile.
       # The pre-launch script gives the AVD the Pixel 9 screen: 1080x2424 at 420 dpi.
       # The system server can restart shortly after the first boot,
@@ -69,7 +66,7 @@ jobs:
       - name: Run tests on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api-level }}
+          api-level: 36
           target: google_apis
           arch: x86_64
           cores: 4
@@ -88,7 +85,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-api-${{ matrix.api-level }}
+          name: test-reports
           path: |
             build/reports/tests/
             build/test-results/
