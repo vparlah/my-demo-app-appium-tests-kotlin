@@ -30,7 +30,6 @@ object Config {
 
     // Timeouts
     val explicitTimeout: Duration = Duration.ofSeconds(getLong("timeout.explicit.seconds"))
-    val readTimeout: Duration = Duration.ofMillis(getLong("timeout.read.millis"))
     val assertionTimeout: Duration = Duration.ofSeconds(getLong("timeout.assertion.seconds"))
 
     private fun get(key: String): String = getOrNull(key) ?: error("Missing config value: $key")

@@ -1,17 +1,26 @@
 # My Demo App – Appium tests (Kotlin)
 
-Appium tests for the Sauce Labs [My Demo App](https://github.com/saucelabs/my-demo-app-android).
+The Kotlin suite tests login, cart changes, and checkout in the Sauce Labs [My Demo App for Android](https://github.com/saucelabs/my-demo-app-android).
 
-Work in progress.
+## Test cases
 
-## Requirements
+- [Login (LOGIN-01 to LOGIN-05)](doc/testcases.md#login): valid and locked users, missing fields, and a wrong password.
+- [E2E-01: Guest user can purchase two products](doc/testcases.md#e2e-01-guest-user-can-purchase-two-products): sign in at checkout, verify both products and the order total, then place the order.
 
-- JDK 21. If you do not have it, Gradle downloads it.
-- No Gradle install. The project uses the Gradle wrapper (`./gradlew`).
+## Setup
+
+1. Install JDK 21, the Android SDK, and Appium. Use the Gradle wrapper (`./gradlew`).
+2. Install the Appium Android driver once: `appium driver install uiautomator2`.
+3. Download the APK from the [Android releases](https://github.com/saucelabs/my-demo-app-android/releases) and save it as `apps/mda-android.apk`.
+4. Start an Android emulator or connect an Android device. Check that `adb devices` lists it as `device`.
+5. Run `appium` in a separate terminal. The tests connect to `http://127.0.0.1:4723` by default.
+
+See [config.properties](src/test/resources/config.properties) for defaults.
+Set `APP_PATH` to use a different APK or `APPIUM_URL` to use a different server.
 
 ## Run tests
 
-Run all tests:
+Run the default suite:
 
 ```sh
 ./gradlew test
@@ -33,6 +42,13 @@ If the code did not change, Gradle skips the tests. To run them again, add `--re
 
 ```sh
 ./gradlew test --rerun
+```
+
+The app accepts a wrong password in LOGIN-05. The default suite skips this case.
+To run all five login cases, including the expected failure:
+
+```sh
+./gradlew test -PknownBugs --tests "org.example.demoapp.tests.LoginTest"
 ```
 
 The HTML report is in `build/reports/tests/test/index.html`.
