@@ -6,7 +6,7 @@ on:
     inputs:
       tests:
         description: Gradle test filter
-        default: org.example.demoapp.tests.SmokeTest
+        default: org.example.demoapp.tests.*
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      TESTS: ${{ inputs.tests || 'org.example.demoapp.tests.SmokeTest' }}
+      TESTS: ${{ inputs.tests || 'org.example.demoapp.tests.*' }}
       # The CI emulator is slower than a local one.
       TIMEOUT_EXPLICIT_SECONDS: "30"
       TIMEOUT_ASSERTION_SECONDS: "20"
