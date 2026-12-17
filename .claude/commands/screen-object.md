@@ -5,8 +5,8 @@ argument-hint: <screen or component> [review]
 
 Task: $ARGUMENTS
 
-Work on the requested screen or component only. Read `CLAUDE.md` and the current
-code under `src/test/kotlin/org/example/demoapp` first. Preserve local edits.
+Work on the requested screen or component only. Read the current code under
+`src/test/kotlin/org/example/demoapp` first. Preserve local edits.
 For a review request, report findings and do not change files.
 
 ## Inspect the app
@@ -45,8 +45,11 @@ For a review request, report findings and do not change files.
   wrapper methods.
 - Keep assertions in tests. Call screens directly as `app.xxxScreen`. Do not
   make local screen variables or use `with(app...)`. Use `eventually` for
-  changing state, never to retry a tap. Keep scenario data in the test and set
-  it explicitly unless asked otherwise.
+  changing state, never to retry a tap. Take test data from the objects in
+  `data/`: `TestProducts` and `TestUsers` match the app's fixed catalog and
+  demo users, and `ShippingAddressData` and `PaymentDetailsData` give sample
+  form inputs. Pass the cardholder name from the shipping address. Change a
+  value for one scenario, such as a quantity, with `copy()` in the test.
 
 ## Verify
 

@@ -1,6 +1,6 @@
 # My Demo App – Appium tests (Kotlin)
 
-The Kotlin suite tests login, cart changes, and checkout in the Sauce Labs [My Demo App for Android](https://github.com/saucelabs/my-demo-app-android).
+The Kotlin suite tests login and checkout in the Sauce Labs [My Demo App for Android](https://github.com/saucelabs/my-demo-app-android).
 
 ## Test cases
 
@@ -11,7 +11,7 @@ The Kotlin suite tests login, cart changes, and checkout in the Sauce Labs [My D
 
 1. Install JDK 21, the Android SDK, and Appium. Use the Gradle wrapper (`./gradlew`).
 2. Install the Appium Android driver once: `appium driver install uiautomator2`.
-3. Download the APK from the [Android releases](https://github.com/saucelabs/my-demo-app-android/releases) and save it as `apps/mda-android.apk`.
+3. The repository includes the app under test as `apps/mda-android.apk`. It comes from the [Android releases](https://github.com/saucelabs/my-demo-app-android/releases).
 4. Start an Android emulator or connect an Android device. Check that `adb devices` lists it as `device`.
 5. Run `appium` in a separate terminal. The tests connect to `http://127.0.0.1:4723` by default.
 

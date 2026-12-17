@@ -2,15 +2,18 @@ package org.example.demoapp.tests
 
 import org.assertj.core.api.Assertions.assertThat
 import org.example.demoapp.core.assertions.eventually
-import org.example.demoapp.data.User
+import org.example.demoapp.data.TestUsers
+import org.example.demoapp.screens.ProductsScreen
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class LoginTest : BaseTest() {
     @Test
     fun `LOGIN-01 valid user logs in`() {
-        openLogin()
-        app.loginScreen.login(User("bod@example.com", "10203040"))
+        app.productsScreen.openLogin()
+
+        app.loginScreen.waitUntilDisplayed()
+        app.loginScreen.login(TestUsers.standard)
 
         app.productsScreen.waitUntilDisplayed()
         app.productsScreen.header.openMenu()
@@ -19,17 +22,20 @@ class LoginTest : BaseTest() {
 
     @Test
     fun `LOGIN-02 locked user cannot log in`() {
-        openLogin()
-        app.loginScreen.login(User("alice@example.com", "10203040"))
+        app.productsScreen.openLogin()
+
+        app.loginScreen.waitUntilDisplayed()
+        app.loginScreen.login(TestUsers.lockedOut)
 
         eventually { assertThat(app.loginScreen.passwordError()).isEqualTo("Sorry this user has been locked out.") }
-        app.loginScreen.waitUntilDisplayed()
     }
 
     @Test
     fun `LOGIN-03 username is necessary`() {
-        openLogin()
-        app.loginScreen.enterPassword("10203040")
+        app.productsScreen.openLogin()
+
+        app.loginScreen.waitUntilDisplayed()
+        app.loginScreen.enterPassword(TestUsers.standard.password)
         app.loginScreen.submitLogin()
 
         eventually { assertThat(app.loginScreen.usernameError()).isEqualTo("Username is required") }
@@ -37,8 +43,10 @@ class LoginTest : BaseTest() {
 
     @Test
     fun `LOGIN-04 password is necessary`() {
-        openLogin()
-        app.loginScreen.enterUsername("bod@example.com")
+        app.productsScreen.openLogin()
+
+        app.loginScreen.waitUntilDisplayed()
+        app.loginScreen.enterUsername(TestUsers.standard.username)
         app.loginScreen.submitLogin()
 
         eventually { assertThat(app.loginScreen.passwordError()).isEqualTo("Enter Password") }
@@ -48,8 +56,10 @@ class LoginTest : BaseTest() {
     @Test
     @Tag("known-bug")
     fun `LOGIN-05 wrong password is rejected`() {
-        openLogin()
-        app.loginScreen.login(User("bod@example.com", "wrong"))
+        app.productsScreen.openLogin()
+
+        app.loginScreen.waitUntilDisplayed()
+        app.loginScreen.login(TestUsers.standard.copy(password = "wrong"))
 
         eventually {
             assertThat(app.loginScreen.passwordError())
@@ -58,10 +68,9 @@ class LoginTest : BaseTest() {
         }
     }
 
-    private fun openLogin() {
-        app.productsScreen.waitUntilDisplayed()
-        app.productsScreen.header.openMenu()
-        app.productsScreen.menu.openLogin()
-        app.loginScreen.waitUntilDisplayed()
+    private fun ProductsScreen.openLogin() {
+        waitUntilDisplayed()
+        header.openMenu()
+        menu.openLogin()
     }
 }

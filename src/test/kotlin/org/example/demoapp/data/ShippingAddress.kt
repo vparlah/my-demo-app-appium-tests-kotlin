@@ -9,3 +9,16 @@ data class ShippingAddress(
     val addressLine2: String = "",
     val state: String = "",
 )
+
+// The app accepts any address.
+object ShippingAddressData {
+    val default =
+        ShippingAddress(
+            fullName = "Test User",
+            addressLine1 = "123 Example St",
+            city = "Boston",
+            state = "MA",
+            zipCode = "02110",
+            country = "United States",
+        )
+}

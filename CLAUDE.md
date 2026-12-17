@@ -24,6 +24,7 @@ Paths are relative to `src/test/kotlin/org/example/demoapp/`.
 | `data/` | Form inputs and product data |
 | `core/driver/AppiumDriverWrapper.kt` | Appium operations and action waits |
 | `core/assertions/` | Assertion retries |
+| `core/extensions/` | JUnit extensions and Kotlin extension functions, such as price parsing |
 
 ## Test design
 
@@ -91,7 +92,6 @@ Use the Gradle wrapper with JVM 21. See `build.gradle.kts` for dependency versio
 - Run one test class: `./gradlew test --tests "org.example.demoapp.tests.LoginTest"`.
 - Before reporting completion, run `./gradlew ktlintFormat` and then `./gradlew check`.
 - If the user asks to skip tests, use `./gradlew ktlintCheck compileTestKotlin` for Kotlin changes.
-- The default suite excludes `@Tag("known-bug")`. Use `-PknownBugs` to include those tests.
 - Report failed or skipped checks. If a test fails, inspect `build/reports/tests/test/index.html`.
 
 ## Writing style

@@ -2,10 +2,13 @@ package org.example.demoapp.tests
 
 import org.assertj.core.api.Assertions.assertThat
 import org.example.demoapp.core.assertions.eventually
-import org.example.demoapp.data.PaymentDetails
+import org.example.demoapp.core.extensions.parseUsd
+import org.example.demoapp.data.PaymentDetailsData
 import org.example.demoapp.data.Product
-import org.example.demoapp.data.ShippingAddress
-import org.example.demoapp.data.User
+import org.example.demoapp.data.ShippingAddressData
+import org.example.demoapp.data.TestProducts
+import org.example.demoapp.data.TestUsers
+import org.example.demoapp.screens.ProductDetailsScreen
 import org.example.demoapp.screens.components.CartItem
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -13,101 +16,106 @@ import java.math.BigDecimal
 class E2EPurchaseTest : BaseTest() {
     @Test
     fun `E2E-01 guest user can purchase two products`() {
-        val backpack = Product("Sauce Labs Backpack", BigDecimal("29.99"), quantity = 1)
-        val orangeBackpack = Product("Sauce Labs Backpack (orange)", BigDecimal("29.99"), quantity = 1)
-        val subtotal = BigDecimal("59.98")
-        val user = User("bod@example.com", "10203040")
-        val address =
-            ShippingAddress(
-                fullName = "Test User",
-                addressLine1 = "123 Example St",
-                city = "Boston",
-                state = "MA",
-                zipCode = "02110",
-                country = "United States",
-            )
-        val payment =
-            PaymentDetails(
-                fullName = address.fullName,
-                cardNumber = "4111111111111111",
-                expirationDate = "12/30",
-                securityCode = "123",
-            )
+        // Prepare test data
+        val testProducts = listOf(TestProducts.backpack, TestProducts.orangeBackpack)
+        val cartSubtotal = testProducts.sumOf { it.price * it.quantity.toBigDecimal() }
+        val shippingAddressDetails = ShippingAddressData.default
+        val paymentDetails = PaymentDetailsData.default(cardholderName = shippingAddressDetails.fullName)
 
+        // Products screen is visible and the cart is empty
         app.productsScreen.waitUntilDisplayed()
         assertThat(app.productsScreen.header.cartItemCount()).isZero()
-        addProduct(backpack)
+
+        // Add the first product
+        app.productsScreen.productByName(TestProducts.backpack.name).open()
+        app.productDetailsScreen.addProductToCart(TestProducts.backpack)
         eventually { assertThat(app.productDetailsScreen.header.cartItemCount()).isOne() }
 
+        // Go back to the catalog
         app.productDetailsScreen.header.openMenu()
         app.productDetailsScreen.menu.openCatalog()
         app.productsScreen.waitUntilDisplayed()
         eventually { assertThat(app.productsScreen.header.cartItemCount()).isOne() }
 
-        addProduct(orangeBackpack)
+        // Add the second product and open the cart
+        app.productsScreen.productByName(TestProducts.orangeBackpack.name).open()
+        app.productDetailsScreen.addProductToCart(TestProducts.orangeBackpack)
         eventually { assertThat(app.productDetailsScreen.header.cartItemCount()).isEqualTo(2) }
         app.productDetailsScreen.header.openCart()
 
+        // Check the cart and proceed to checkout
         app.cartScreen.waitUntilDisplayed()
         assertThat(app.cartScreen.itemCount()).isEqualTo(2)
-        assertThat(app.cartScreen.total().parseUsd()).isEqualByComparingTo(subtotal)
+        assertThat(app.cartScreen.total().parseUsd()).isEqualByComparingTo(cartSubtotal)
         assertThat(listOf(app.cartScreen.productAt(0), app.cartScreen.productAt(1)).map { it.toProduct() })
-            .containsExactlyInAnyOrder(backpack, orangeBackpack)
+            .containsExactlyInAnyOrderElementsOf(testProducts)
         app.cartScreen.proceedToCheckout()
 
+        // Log in
         app.loginScreen.waitUntilDisplayed()
-        app.loginScreen.login(user)
+        app.loginScreen.login(TestUsers.standard)
 
+        // Enter the shipping address
         app.checkoutShippingAddressScreen.waitUntilDisplayed()
-        app.checkoutShippingAddressScreen.enterShippingAddress(address)
+        app.checkoutShippingAddressScreen.enterShippingAddress(shippingAddressDetails)
         app.checkoutShippingAddressScreen.proceedToPayment()
 
+        // Enter the payment details
         app.checkoutPaymentDetailsScreen.waitUntilDisplayed()
-        app.checkoutPaymentDetailsScreen.enterPaymentDetails(payment)
+        app.checkoutPaymentDetailsScreen.enterPaymentDetails(paymentDetails)
         app.checkoutPaymentDetailsScreen.reviewOrder()
 
+        // Check the products on the review screen
         app.checkoutReviewOrderScreen.waitUntilDisplayed()
         val cards = listOf(app.checkoutReviewOrderScreen.productAt(0), app.checkoutReviewOrderScreen.productAt(1))
         // The review cards do not show the quantity.
         assertThat(cards.map { it.name() to it.price().parseUsd() })
-            .containsExactlyInAnyOrder(backpack.name to backpack.price, orangeBackpack.name to orangeBackpack.price)
+            .containsExactlyInAnyOrderElementsOf(testProducts.map { it.name to it.price })
 
+        // Check the shipping address
         app.checkoutReviewOrderScreen.scrollToShippingAddress()
-        assertThat(app.checkoutReviewOrderScreen.recipientName()).isEqualTo(address.fullName)
-        assertThat(app.checkoutReviewOrderScreen.streetAddress()).isEqualTo(address.addressLine1)
-        assertThat(app.checkoutReviewOrderScreen.cityAndState()).isEqualTo("${address.city}, ${address.state}")
+        assertThat(app.checkoutReviewOrderScreen.recipientName()).isEqualTo(shippingAddressDetails.fullName)
+        assertThat(app.checkoutReviewOrderScreen.streetAddress()).isEqualTo(shippingAddressDetails.addressLine1)
+        assertThat(
+            app.checkoutReviewOrderScreen.cityAndState(),
+        ).isEqualTo("${shippingAddressDetails.city}, ${shippingAddressDetails.state}")
         assertThat(
             app.checkoutReviewOrderScreen.countryAndZipCode(),
-        ).isEqualTo("${address.country}, ${address.zipCode}")
+        ).isEqualTo("${shippingAddressDetails.country}, ${shippingAddressDetails.zipCode}")
 
+        // Check the payment details
         app.checkoutReviewOrderScreen.scrollToPaymentDetails()
-        assertThat(app.checkoutReviewOrderScreen.cardholderName()).isEqualTo(payment.fullName)
-        assertThat(app.checkoutReviewOrderScreen.cardLastFour()).isEqualTo(payment.cardNumber.takeLast(4))
-        assertThat(app.checkoutReviewOrderScreen.expirationDate()).isEqualTo(payment.expirationDate)
+        assertThat(app.checkoutReviewOrderScreen.cardholderName()).isEqualTo(paymentDetails.fullName)
+        assertThat(
+            app.checkoutReviewOrderScreen.cardLastFour(),
+        ).isEqualTo(paymentDetails.cardNumber.takeLast(4))
+        assertThat(app.checkoutReviewOrderScreen.expirationDate()).isEqualTo(paymentDetails.expirationDate)
         assertThat(
             app.checkoutReviewOrderScreen.billingAddress(),
         ).isEqualTo("Billing address is the same as shipping address")
 
+        // Check the total and place the order
         app.checkoutReviewOrderScreen.scrollToDelivery()
         val deliveryFee = app.checkoutReviewOrderScreen.deliveryFee().parseUsd()
         assertThat(app.checkoutReviewOrderScreen.itemCount()).isEqualTo(2)
-        assertThat(app.checkoutReviewOrderScreen.total().parseUsd()).isEqualByComparingTo(subtotal + deliveryFee)
+        assertThat(app.checkoutReviewOrderScreen.total().parseUsd()).isEqualByComparingTo(cartSubtotal + deliveryFee)
         app.checkoutReviewOrderScreen.placeOrder()
 
+        // Checkout is complete
         app.checkoutCompleteScreen.waitUntilDisplayed()
         assertThat(app.checkoutCompleteScreen.title()).isEqualTo("Checkout Complete")
         assertThat(app.checkoutCompleteScreen.thankYouMessage()).isEqualTo("Thank you for your order")
     }
 
-    private fun addProduct(product: Product) {
-        app.productsScreen.productByName(product.name).open()
-        app.productDetailsScreen.waitUntilDisplayed()
-        assertThat(app.productDetailsScreen.name()).isEqualTo(product.name)
-        assertThat(app.productDetailsScreen.price().parseUsd()).isEqualByComparingTo(product.price)
-        assertThat(app.productDetailsScreen.quantity()).isOne()
-        repeat(product.quantity - 1) { app.productDetailsScreen.increaseQuantity() }
-        eventually { assertThat(app.productDetailsScreen.quantity()).isEqualTo(product.quantity) }
-        app.productDetailsScreen.addToCart()
+    private fun ProductDetailsScreen.addProductToCart(product: Product) {
+        waitUntilDisplayed()
+        assertThat(name()).isEqualTo(product.name)
+        assertThat(price().parseUsd()).isEqualByComparingTo(product.price)
+        assertThat(quantity()).isOne()
+
+        repeat(product.quantity - 1) { increaseQuantity() }
+        eventually { assertThat(quantity()).isEqualTo(product.quantity) }
+        addToCart()
     }
 
     private fun CartItem.toProduct(): Product {
@@ -116,6 +124,4 @@ class E2EPurchaseTest : BaseTest() {
         scrollToQuantity()
         return Product(name, price, quantity())
     }
-
-    private fun String.parseUsd(): BigDecimal = trim().removePrefix("$").trim().toBigDecimal()
 }
