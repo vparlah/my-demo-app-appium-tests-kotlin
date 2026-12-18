@@ -3,7 +3,7 @@
 ## Project
 
 This repository contains Kotlin and Appium tests for the [Android app](https://github.com/saucelabs/my-demo-app-android).
-See `doc/testcases.md` for scenarios and expected results. See `README.md` for setup and run instructions.
+See `docs/test-cases.md` for scenarios and expected results. See `README.md` for setup and run instructions.
 
 ## General rules
 
@@ -11,20 +11,6 @@ See `doc/testcases.md` for scenarios and expected results. See `README.md` for s
 - Reuse existing screens, components, and driver operations before adding new ones.
 - Prefer composition over new base classes. Add an abstraction only when it solves a current problem.
 - Update `README.md` if setup or run instructions change.
-
-## Project structure
-
-Paths are relative to `src/test/kotlin/org/example/demoapp/`.
-
-| Path | Responsibility |
-| --- | --- |
-| `tests/` | JUnit scenarios, navigation, and AssertJ assertions |
-| `screens/<Name>Screen.kt` | Actions and values on one screen |
-| `screens/components/` | Shared controls and repeated rows |
-| `data/` | Form inputs and product data |
-| `core/driver/AppiumDriverWrapper.kt` | Appium operations and action waits |
-| `core/assertions/` | Assertion retries |
-| `core/extensions/` | JUnit extensions and Kotlin extension functions, such as price parsing |
 
 ## Test design
 
@@ -87,12 +73,11 @@ Name actions by intent, not by gesture. For example, use `openLogin()`, not `tap
 
 ## Verification
 
-Use the Gradle wrapper with JVM 21. See `build.gradle.kts` for dependency versions and `.editorconfig` for style rules.
+Use the Gradle wrapper with JVM 21.
 
-- Run one test class: `./gradlew test --tests "org.example.demoapp.tests.LoginTest"`.
 - Add `-PskipKnownBugs` to skip tests with the `known-bug` tag.
-- Before reporting completion, run `./gradlew ktlintFormat` and then `./gradlew check`.
-- If the user asks to skip tests, use `./gradlew ktlintCheck compileTestKotlin` for Kotlin changes.
+- After Kotlin changes, run `./gradlew ktlintFormat` and then `./gradlew ktlintCheck compileTestKotlin`.
+- Always ask the user before you run the whole suite. `./gradlew test` and `./gradlew check` both run it.
 - Report failed or skipped checks. If a test fails, inspect `build/reports/tests/test/index.html`.
 
 ## Writing style

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 
 class SmokeTest : BaseTest() {
     @Test
-    fun `test app is opened`() {
+    fun `app opens the product catalog`() {
         app.productsScreen.waitUntilDisplayed()
     }
 }

@@ -15,7 +15,7 @@ import java.math.BigDecimal
 
 class E2EPurchaseTest : BaseTest() {
     @Test
-    fun `E2E-01 guest user can purchase two products`() {
+    fun `E2E-01 purchase multiple products with login at checkout`() {
         // Prepare test data
         val testProducts = listOf(TestProducts.backpack, TestProducts.orangeBackpack)
         val cartSubtotal = testProducts.sumOf { it.price * it.quantity.toBigDecimal() }

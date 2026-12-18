@@ -3,6 +3,8 @@ description: Inspect the Android demo app and implement or review Kotlin Appium 
 argument-hint: <screen or component> [review]
 ---
 
+# Screen object
+
 Task: $ARGUMENTS
 
 Work on the requested screen or component only. Read the current code under
@@ -12,7 +14,8 @@ For a review request, report findings and do not change files.
 ## Inspect the app
 
 1. Read `screens/App.kt`, `screens/base`, `core/driver/AppiumDriverWrapper.kt`
-   and the closest screen or component. Check `doc/testcases.md` for the user flow.
+   and the closest screen or component. See `docs/test-cases.md` for the
+   user flow.
 2. Check `src/test/resources/config.properties`, `adb devices` and the Appium
    server status. Use the configured emulator. Do not run two sessions on it.
 3. Navigate through the demo UI with existing screen actions. Inspect the current

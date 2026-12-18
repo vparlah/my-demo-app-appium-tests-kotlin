@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 
 class LoginTest : BaseTest() {
     @Test
-    fun `LOGIN-01 valid user logs in`() {
+    fun `LOGIN-01 successful login with valid credentials`() {
         app.productsScreen.openLogin()
 
         app.loginScreen.waitUntilDisplayed()
@@ -21,7 +21,7 @@ class LoginTest : BaseTest() {
     }
 
     @Test
-    fun `LOGIN-02 locked user cannot log in`() {
+    fun `LOGIN-02 login with a locked-out account`() {
         app.productsScreen.openLogin()
 
         app.loginScreen.waitUntilDisplayed()
@@ -31,7 +31,7 @@ class LoginTest : BaseTest() {
     }
 
     @Test
-    fun `LOGIN-03 username is necessary`() {
+    fun `LOGIN-03 login with an empty username`() {
         app.productsScreen.openLogin()
 
         app.loginScreen.waitUntilDisplayed()
@@ -42,7 +42,7 @@ class LoginTest : BaseTest() {
     }
 
     @Test
-    fun `LOGIN-04 password is necessary`() {
+    fun `LOGIN-04 login with an empty password`() {
         app.productsScreen.openLogin()
 
         app.loginScreen.waitUntilDisplayed()
@@ -52,10 +52,10 @@ class LoginTest : BaseTest() {
         eventually { assertThat(app.loginScreen.passwordError()).isEqualTo("Enter Password") }
     }
 
-    // Finding #1: the app accepts any password. This test asserts the expected product behavior.
+    // BUG-01: the app accepts any password. This test asserts the expected product behavior.
     @Test
     @Tag("known-bug")
-    fun `LOGIN-05 wrong password is rejected`() {
+    fun `LOGIN-05 login with an incorrect password`() {
         app.productsScreen.openLogin()
 
         app.loginScreen.waitUntilDisplayed()
